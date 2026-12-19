@@ -1894,7 +1894,7 @@ function lastSessionLine(beforeIso){
   const all=[...new Set(dates.concat(logged))].sort();
   if(!all.length)return null;
   const d=all[all.length-1];
-  const t=typeOf(d); if(!DAYS[t])return null;
+  const t=(SESS[d]&&SESS[d].type)||typeOf(d); if(!DAYS[t])return null;
   let sets=0,vol=0,best=null;
   setsForDate(d).forEach(function(s){
     sets++;vol+=s.w*s.r;
@@ -2516,9 +2516,10 @@ function renderProgress(){
   /* ---------- week strip ---------- */
   const strip=document.getElementById("wkstrip");
   strip.innerHTML=days.map(function(d){
-    const t=typeOf(d), rest=t==="rest";
+    const t0=typeOf(d), rest=t0==="rest";
     const s=dateStats(d);
     const complete=SESS[d]&&SESS[d].complete;
+    const t=(complete&&SESS[d]&&DAYS[SESS[d].type])?SESS[d].type:t0;
     const steps=STEPS[d];
     const w=WEIGH[d];
     return '<div class="wkd '+(rest?"rest":"")+' '+(d===todayIso?"today":"")+'">'+
