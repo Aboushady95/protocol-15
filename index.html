@@ -291,6 +291,9 @@ tr:last-child td{border-bottom:none}
 .sm-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .32s cubic-bezier(.2,.7,.3,1)}
 .sm-bar.full i{background:var(--ok)}
 
+.qline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px;font-family:var(--ff-m);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--warn);line-height:1.5}
+.qline:empty{display:none}
+.qline .btn{padding:3px 8px;font-size:8.5px;letter-spacing:.08em}
 .laststrip{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;padding:12px 0 0;font-size:13px;color:var(--dim);line-height:1.5}
 .laststrip .k{font-family:var(--ff-m);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--mut);flex:none}
 .laststrip b{color:var(--ink)}
@@ -368,6 +371,22 @@ tr:last-child td{border-bottom:none}
 .stepin input{width:84px;background:var(--bg2);border:1px solid var(--line2);border-radius:3px;color:var(--ink);font-family:var(--ff-m);font-size:13px;padding:7px 9px;text-align:right}
 .stepin input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .stepin .of{font-family:var(--ff-m);font-size:10px;color:var(--mut);white-space:nowrap}
+
+/* ---------- steps source (Body, optional) ---------- */
+.stepsrc p{font-size:13.5px;color:var(--mut);margin:0 0 12px;max-width:52ch}
+.srcrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.srcstate{font-family:var(--ff-m);font-size:10px;letter-spacing:.04em;line-height:1.7;color:var(--mut);margin-top:14px}
+.srcstate .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line2);margin-right:7px;vertical-align:1px}
+.srcstate .lnk{margin-left:6px}
+.srcstate.live .dot{background:var(--ok)}
+.srcstate.err .dot{background:var(--warn)}
+.lnk{background:none;border:none;border-bottom:1px solid var(--accent-line);color:var(--accent);padding:0;font:inherit;cursor:pointer}
+.lnk:hover{border-bottom-color:var(--accent)}
+.srchint{font-family:var(--ff-m);font-size:9.5px;letter-spacing:.05em;color:var(--mut);margin:10px 0 0;line-height:1.6}
+.howto{margin:0;padding:0 0 0 18px}
+.howto li{font-size:14px;color:var(--dim);margin:0 0 7px;padding-left:2px}
+.side-card .sub.src{font-family:var(--ff-m);font-size:9.5px;letter-spacing:.05em;margin-top:6px}
+.wkd .m.steps .src{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:2px;margin-left:5px;opacity:.85}
 
 /* ============================================================
    PROGRESS
@@ -592,7 +611,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
   <aside class="rail">
     <div class="brand">PROTOCOL<span class="slash">/</span><b>15</b></div>
     <div class="rail-who">
-      32 y<br>
+      <span>Youssef</span> · 32 y<br>
       173 cm · 85 kg<br>
       Start 24% · Goal 15%
     </div>
@@ -644,6 +663,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
             <div class="eyebrow" id="tbEyebrow">WEEK 1 · BLOCK I</div>
             <h1 class="tb-day" id="tbDay">Saturday</h1>
             <div class="tb-sess" id="tbSess">Pull — back · rear delts · biceps</div>
+            <div class="qline" id="tbQ"><span id="tbQueue"></span><button class="btn ghost" id="tbRest" type="button" style="display:none">Rest today</button></div>
           </div>
           <div class="sm">
             <div class="sm-n"><b id="tbDone">0</b><span>of</span><b id="tbTot">0</b></div>
@@ -671,6 +691,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
             <div class="l">Outside the gym</div>
             <div class="h">Steps</div>
             <div class="sub" id="stepSub">Nothing entered for this day yet.</div>
+            <div class="sub src" id="stepSrc" style="display:none"></div>
           </div>
           <div class="stepin">
             <input id="stepIn" inputmode="numeric" placeholder="8000" aria-label="Steps today">
@@ -740,7 +761,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
           <div class="sec-head">
             <div><div class="k">Your data</div><h2>One device, one copy, no account</h2></div>
           </div>
-          <p class="lead" style="font-size:15px">Everything lives in this browser. A backup is one small JSON file; the export is this whole page with your log baked in. Open it anywhere and every set comes back. Nothing is sent anywhere.</p>
+          <p class="lead" style="font-size:15px">Everything lives in this browser. A backup is one small JSON file; the export is this whole page with your log baked in. Open it anywhere and every set comes back. Nothing leaves this device unless you connect a step source, and even then the page only reads.</p>
           <div class="data-actions">
             <button class="btn solid" id="btnBackup" type="button">Download backup</button>
             <button class="btn" id="btnExport" type="button">Export this page with my data</button>
@@ -1406,7 +1427,39 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
           </div>
           <div class="note"><b>Why steps and not more cardio?</b> Walking doesn't spike appetite, doesn't damage leg recovery, and adds 300–500 kcal a day without you noticing. It is the single most under-rated fat-loss tool in this document.</div>
         </div>
-      
+
+        <div class="sec" id="stepsource">
+          <div class="sec-head">
+            <div><div class="k">Steps · source</div><h2>Where the step count comes from</h2></div>
+            <div class="d">Optional · read only</div>
+          </div>
+          <div class="grid2">
+            <div class="card stepsrc">
+              <h3 style="margin-bottom:8px">Step source</h3>
+              <p>Paste the link to your step web app. The page reads it when it opens, and again every time you come back to Today. Leave it empty and you type the numbers in yourself.</p>
+              <div class="field">
+                <label for="srcUrl">Web app link</label>
+                <input id="srcUrl" type="url" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+              </div>
+              <div class="srcrow">
+                <button class="btn solid" id="srcSave" type="button">Save</button>
+                <button class="btn ghost" id="srcClear" type="button">Clear</button>
+              </div>
+              <div class="srcstate" id="srcState"></div>
+              <div class="srchint" id="srcHint" style="display:none">A small dot in the Progress week strip marks a day the page filled for you.</div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:10px">How the steps get here</h3>
+              <ol class="howto">
+                <li>The band writes to Mi Fitness.</li>
+                <li>Mi Fitness writes to Health Connect.</li>
+                <li>The export app writes the sheet, and this page reads it.</li>
+              </ol>
+              <p style="font-size:13.5px;color:var(--mut);margin:14px 0 0">The auto export in the export app is a paid feature. And this page can only read: it can't talk to the band, so nothing you do here changes what the band records.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="sec">
           <div class="sec-head">
             <div><div class="k">Posture</div><h2>Six minutes a day, visible in six weeks</h2></div>
@@ -1679,6 +1732,12 @@ const MUSCLE_LBL={chest:"Chest",back:"Back",shoulders:"Shoulders",biceps:"Biceps
 let SETS=S.get("sets",{});          /* "date|exId|setNo" -> {w,r,rir,done} */
 let SESS=S.get("sessions",{});      /* "date" -> {type,complete,finishedAt} */
 let STEPS=S.get("steps",{});        /* "date" -> int */
+let STEPSRC=S.get("stepsSrc","");   /* the step web app URL, "" when none */
+let STEPSYNC=S.get("stepSync",null);/* {at:"iso"} after the last successful read */
+let STEPAUTO=S.get("stepsAuto",{}); /* "date" -> 1 when the number came from the feed */
+if(typeof STEPSRC!=="string")STEPSRC="";
+if(!STEPSYNC||typeof STEPSYNC!=="object")STEPSYNC=null;
+if(!STEPAUTO||typeof STEPAUTO!=="object")STEPAUTO={};
 let WEIGH=S.get("weigh",{});        /* "date" -> kg  */
 const typeOf=d=>SCHED[parseIso(d).getDay()];
 const isRest=d=>typeOf(d)==="rest";
@@ -1794,7 +1853,8 @@ function go(p){
   nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   document.body.classList.toggle("compact",p!=="plan");
   if(p==="progress")renderProgress();
-  if(p==="today")renderToday();
+  if(p==="today"){restOptOut=false;renderToday();readStepSource(false)}
+  if(p==="body")paintStepSource();
   window.scrollTo({top:0,behavior:"instant"});
   try{history.replaceState(null,"","#"+p)}catch(e){}
 }
@@ -1818,10 +1878,10 @@ if(themeBtn)themeBtn.addEventListener("click",()=>{
 let viewIso=TODAY;
 
 function prescribedSets(ex,dl){return dl?Math.min(2,ex.sets):ex.sets}
-function dayTotals(d){
+function dayTotals(d,shownType){
   const st=stateOf(weekOf(parseIso(d))), dl=st.dl;
   let total=0,done=0,vol=0;
-  (DAYEX[typeOf(d)]||[]).forEach(function(ex){
+  (DAYEX[shownType||typeOf(d)]||[]).forEach(function(ex){
     const n=prescribedSets(ex,dl);
     total+=n;
     setsForDate(d,ex.id).forEach(function(s){done++;vol+=s.w*s.r});
@@ -1844,13 +1904,66 @@ function lastSessionLine(beforeIso){
   return {date:d,type:t,sets,vol,best,bestName:best?(EX[best.id]?EX[best.id].name:best.id):null};
 }
 
+/* ---------- the rolling queue ----------
+   The block is an ordered queue of sessions, in plan order. A session leaves the
+   queue when it is completed, never because its weekday passed. Completions are
+   a count, so the first N sessions of the block are the ones done. */
+let restOptOut=false;
+function blockBounds(){
+  const bi=blockInfo(weekOf(parseIso(TODAY)));
+  return {bi,from:iso(addDays(START,(bi.from-1)*7)),to:iso(addDays(START,bi.to*7-1))};
+}
+function blockQueue(){
+  const b=blockBounds(), list=[];
+  for(let d=b.from;d<=b.to;d=iso(addDays(parseIso(d),1))){ if(!isRest(d))list.push({date:d,type:typeOf(d)}) }
+  const doneDates={};
+  Object.keys(SESS).forEach(function(d){
+    if(SESS[d]&&SESS[d].complete&&!isRest(d)&&d>=b.from&&d<=b.to)doneDates[d]=1;
+  });
+  Object.keys(SETS).forEach(function(k){
+    const d=k.split("|")[0];
+    if(SETS[k]&&SETS[k].done&&!isRest(d)&&d>=b.from&&d<=b.to)doneDates[d]=1;
+  });
+  const doneN=Object.keys(doneDates).length;
+  const pending=list.slice(Math.min(doneN,list.length));
+  return {total:list.length,done:Math.min(doneN,list.length),pending,
+    next:pending.length?pending[0]:null,
+    behind:pending.filter(function(s){return s.date<TODAY}).length,
+    complete:doneN>=list.length,bi:b.bi};
+}
+
+function offeredType(d){
+  if(d!==TODAY)return typeOf(d);
+  const q=blockQueue();
+  if(q.next&&!q.complete&&q.next.date<TODAY&&!restOptOut)return q.next.type;
+  return typeOf(d);
+}
+
 function renderToday(){
-  const d=viewIso, wd=parseIso(d).getDay(), type=typeOf(d), week=weekOf(parseIso(d)), st=stateOf(week), dl=st.dl;
-  const rest=type==="rest";
+  const d=viewIso, wd=parseIso(d).getDay(), week=weekOf(parseIso(d)), st=stateOf(week), dl=st.dl;
   const isToday=d===TODAY;
+  const q=blockQueue();
+  /* the queue, not the calendar, decides which session is offered today */
+  let type=typeOf(d), rolled=null;
+  if(isToday&&q.next&&q.next.date<TODAY&&!restOptOut){type=q.next.type;rolled=q.next}
+  const rest=type==="rest";
+  const blockDone=!!q.complete;
   document.getElementById("tbEyebrow").textContent="WEEK "+week+" · "+(dl?"DELOAD / DIET BREAK":"BLOCK "+["I","II","III"][st.block]);
   document.getElementById("tbDay").textContent=WD[wd]+(isToday?"":" · "+parseIso(d).getDate()+"/"+(parseIso(d).getMonth()+1));
-  document.getElementById("tbSess").textContent=rest?"Rest · steps · posture":DAYS[type].t+" · "+DAYS[type].s.toLowerCase();
+  document.getElementById("tbSess").textContent=blockDone?"Block complete · nothing left in the queue":rest?"Rest · steps · posture"
+    :DAYS[type].t+" · "+(rolled?"rolled over from "+WD[parseIso(rolled.date).getDay()]:DAYS[type].s.toLowerCase());
+
+  /* queue status: silent while he is on schedule */
+  const ql=document.getElementById("tbQueue"), qr=document.getElementById("tbRest");
+  ql.textContent=q.complete?("Block complete · all "+q.total+" sessions in the book")
+    :(q.behind?(q.behind===1?"1 session behind":q.behind+" sessions behind"):"");
+  const canRest=!!(rolled&&typeOf(d)==="rest");
+  const qbox=document.getElementById("tbQ");
+  if(qbox)qbox.style.display=(ql.textContent||canRest)?"":"none";
+  if(qr){
+    qr.style.display=canRest?"":"none";
+    qr.textContent=rolled?("Rest today, keep "+DAYS[rolled.type].t+" queued"):"Rest today";
+  }
 
   /* last session */
   const lastS=lastSessionLine(isToday?TODAY:iso(addDays(parseIso(d),1)));
@@ -1880,9 +1993,10 @@ function renderToday(){
   if(wt)wt.style.display=isToday?"none":"block";
 
   /* meta */
-  const tot=dayTotals(d);
+  const tot=dayTotals(d,type);
   const meta=document.getElementById("sessMeta");
-  if(rest){
+  if(blockDone){meta.innerHTML=""}
+  else if(rest){
     meta.innerHTML='<span class="pill">'+st.steps+' steps</span><span class="pill">no cardio</span><span class="pill">posture block</span>';
   }else{
     const cp=cardioPlan(type,st);
@@ -1894,13 +2008,22 @@ function renderToday(){
 
   /* body */
   const list=document.getElementById("exList");
-  if(rest){
-    const next=nextTraining(d);
+  if(blockDone){
+    list.innerHTML='<div class="empty" style="margin-top:18px"><span class="eb">Block complete</span>'+
+      'All '+q.total+' sessions of this block are in the book. Nothing is queued behind them. Start the next block from a fresh week.</div>';
+    foot.style.display="none";
+  }else if(rest){
+    const behindQ=(q.next&&q.next.date<=TODAY)?q.next:null;
+    const next=behindQ?behindQ.date:nextTraining(d);
+    const nextT=behindQ?behindQ.type:(next?typeOf(next):null);
     list.innerHTML='<div class="empty" style="margin-top:18px"><span class="eb">Rest day</span>'+
-      'Nothing to lift today. Walk, eat your protein, sleep. '+(next?'Next up: <b>'+DAYS[typeOf(next)].t+'</b> on '+fmtD(next)+' · '+DAYEX[typeOf(next)].length+' exercises.':'')+'</div>'+
-      (next?'<div class="sess-foot"><div><div class="t">Next session</div><div class="v">'+DAYS[typeOf(next)].t+' · '+fmtD(next)+'</div></div><button class="btn solid" id="openNext">Open it</button></div>':'');
+      'Nothing has to be lifted today. Walk, eat your protein, sleep. '+
+      (next?(behindQ?'Still in the queue: <b>'+DAYS[nextT].t+'</b>, due '+fmtD(next)+'.':'Next up: <b>'+DAYS[nextT].t+'</b> on '+fmtD(next)+' · '+DAYEX[nextT].length+' exercises.'):'')+'</div>'+
+      (next?'<div class="sess-foot"><div><div class="t">'+(behindQ?"Waiting in the queue":"Next session")+'</div><div class="v">'+DAYS[nextT].t+(behindQ?" · "+fmtD(next):" · "+fmtD(next))+'</div></div><button class="btn solid" id="openNext">Open it</button></div>':'');
     const on=document.getElementById("openNext");
-    if(on)on.addEventListener("click",function(){viewIso=next;renderToday()});
+    if(on)on.addEventListener("click",function(){
+      if(behindQ){restOptOut=false;renderToday();}else{viewIso=next;renderToday()}
+    });
   }else{
     list.innerHTML=DAYEX[type].map(function(ex,i){return exBlock(ex,i,d,dl)}).join("");
   }
@@ -1908,7 +2031,8 @@ function renderToday(){
   /* footer */
   const foot=document.getElementById("sessFoot");
   const sess=sessFor(d);
-  if(rest){foot.style.display="none"}
+  if(blockDone){foot.style.display="none"}
+  else if(rest){foot.style.display="none"}
   else{
     foot.style.display="flex";
     const pct=tot.total?Math.round(tot.done/tot.total*100):0;
@@ -1932,6 +2056,7 @@ function renderToday(){
   document.getElementById("stepSub").textContent=STEPS[d]!==undefined
     ? (STEPS[d]>=parseInt(st.steps.replace(",",""),10)?"Target met.":fmtInt(parseInt(st.steps.replace(",",""),10)-STEPS[d])+" to go.")
     : "Nothing entered for this day yet.";
+  paintStepLine();
 
   /* progress meter */
   const dm=document.getElementById("tbDone"), dt=document.getElementById("tbTot");
@@ -2050,7 +2175,7 @@ document.getElementById("finishBtn").addEventListener("click",function(){
     SESS[d]={type:typeOf(d),complete:false,finishedAt:null};
     S.set("sessions",SESS);renderToday();toast("Session reopened");return;
   }
-  const tot=dayTotals(d);
+  const tot=dayTotals(d,offeredType(d));
   if(tot.done===0){
     if(!confirm("No sets logged yet. Mark this session complete anyway?"))return;
   }
@@ -2080,10 +2205,194 @@ function countNewMarks(d){
 /* steps */
 document.getElementById("stepIn").addEventListener("change",function(e){
   const v=e.target.value.trim();
-  if(v===""){delete STEPS[viewIso]}else{STEPS[viewIso]=Math.max(0,Math.round(num(v)))}
+  if(v===""){delete STEPS[viewIso];delete STEPAUTO[viewIso]}
+  /* typed by hand: the day is his, so a later read can only raise it */
+  else{STEPS[viewIso]=Math.max(0,Math.round(num(v)));delete STEPAUTO[viewIso]}
   S.set("steps",STEPS);
+  S.set("stepsAuto",STEPAUTO);
   renderToday();
 });
+
+/* ================= step source ================= */
+/* The band writes to Mi Fitness, Mi Fitness writes to Health Connect, the export
+   app writes the sheet, and a small Apps Script web app hands the step numbers
+   to this page as JSON. One plain GET, read only: the page never writes back,
+   never needs it, and a day the feed doesn't mention is left exactly as it is. */
+const STEPSRC_TIMEOUT=9000;   /* an answer slower than this counts as no answer */
+const STEPSRC_GAP=30000;      /* don't re-read on every tab flip */
+let stepFetch={busy:false,lastAt:0,state:"idle",note:""};   /* idle | reading | ok | fail */
+
+function stepsConnected(){return !!STEPSRC}
+function stepHost(){
+  try{return new URL(STEPSRC).host.replace(/^www\./,"")}catch(e){return "the step source"}
+}
+function escHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtSyncWhen(isoStr){
+  if(!isoStr)return "";
+  const d=new Date(isoStr);
+  if(isNaN(d.getTime()))return "";
+  const time=d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  const day=iso(d);
+  if(day===TODAY)return "today at "+time;
+  if(day===iso(addDays(new Date(),-1)))return "yesterday at "+time;
+  return fmtD(day)+" at "+time;
+}
+
+/* Merge the feed into the same per-day store the keyboard writes to.
+   A day the feed doesn't mention is left alone. A day that already came from the
+   feed takes the new number. A day typed by hand only ever goes up. */
+function applyStepFeed(o){
+  const days=(o&&o.days&&typeof o.days==="object")?o.days:{};
+  const rows=[];
+  Object.keys(days).forEach(function(d){rows.push([d,days[d]])});
+  if(o&&o.steps!==undefined&&o.steps!==null&&o.steps!==""){
+    rows.push([(typeof o.date==="string"?o.date:TODAY),o.steps]);
+  }
+  let touched=0;
+  rows.forEach(function(row){
+    const d=String(row[0]||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+    if(d>TODAY)return;                              /* the feed cannot know tomorrow */
+    if(row[1]===null||row[1]===undefined||row[1]==="")return;
+    const n=Number(row[1]);
+    if(!isFinite(n)||n<0)return;
+    const v=Math.round(n);
+    const had=STEPS[d]!==undefined&&STEPS[d]!==null;
+    if(!had){STEPS[d]=v;STEPAUTO[d]=1;touched++;return}
+    if(STEPAUTO[d]){if(STEPS[d]!==v){STEPS[d]=v;touched++}return}
+    if(v>STEPS[d]){STEPS[d]=v;STEPAUTO[d]=1;touched++}
+  });
+  if(touched){S.set("steps",STEPS);S.set("stepsAuto",STEPAUTO)}
+  return touched;
+}
+
+/* One read. Quiet by design: whatever goes wrong, the page keeps the numbers it
+   already has, the keyboard keeps working, and the only thing that changes is
+   one line of small type. */
+function readStepSource(force){
+  if(!stepsConnected()||stepFetch.busy)return;
+  const now=Date.now();
+  if(!force&&now-stepFetch.lastAt<STEPSRC_GAP)return;
+  stepFetch.busy=true;stepFetch.lastAt=now;stepFetch.state="reading";stepFetch.note="";
+  paintStepSource();
+  let settled=false,ctl=null,timer=null;
+  function done(state){
+    if(settled)return;
+    settled=true;
+    if(timer)clearTimeout(timer);
+    stepFetch.busy=false;stepFetch.state=state;
+    if(state==="ok"){STEPSYNC={at:new Date().toISOString()};S.set("stepSync",STEPSYNC)}
+    paintStepSource();
+    try{renderToday()}catch(e){}
+    const pr=document.getElementById("p-progress");
+    if(pr&&pr.classList.contains("on")){try{renderProgress()}catch(e){}}
+  }
+  try{
+    if(typeof AbortController==="function"){
+      ctl=new AbortController();
+      timer=setTimeout(function(){try{ctl.abort()}catch(e){}},STEPSRC_TIMEOUT);
+    }
+    const url=STEPSRC+(STEPSRC.indexOf("?")>-1?"&":"?")+"t="+now;
+    fetch(url,{method:"GET",mode:"cors",cache:"no-store",credentials:"omit",redirect:"follow",
+               signal:ctl?ctl.signal:undefined})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text()})
+      .then(function(txt){
+        let o=null;
+        try{o=JSON.parse(txt)}catch(e){throw new Error("not json")}
+        if(!o||o.ok!==true)throw new Error("not ok");
+        applyStepFeed(o);
+        done("ok");
+      })
+      .catch(function(){done("fail")});
+  }catch(e){done("fail")}
+}
+
+function paintStepSource(setInput){
+  const box=document.getElementById("srcState");
+  const hint=document.getElementById("srcHint");
+  const inp=document.getElementById("srcUrl");
+  if(setInput&&inp)inp.value=STEPSRC||"";
+  if(hint)hint.style.display=(stepsConnected()&&!stepFetch.note)?"":"none";
+  if(box){
+    let cls="srcstate",html="";
+    if(stepFetch.note){
+      cls+=" err";
+      html='<span class="dot"></span><span>'+escHtml(stepFetch.note)+'</span>';
+    }else if(!stepsConnected()){
+      html='<span class="dot"></span><span>Not connected. Steps are typed by hand.</span>';
+    }else if(stepFetch.busy||stepFetch.state==="reading"){
+      html='<span class="dot"></span><span>Reading '+escHtml(stepHost())+'…</span>';
+    }else if(stepFetch.state==="fail"){
+      cls+=" err";
+      html='<span class="dot"></span><span>Could not reach the step source. Nothing was cleared.</span>'+
+           '<button class="lnk" id="srcRetry" type="button">Retry</button>';
+    }else{
+      cls+=" live";
+      const when=fmtSyncWhen(STEPSYNC&&STEPSYNC.at);
+      html='<span class="dot"></span><span>Connected · '+escHtml(stepHost())+' · '+
+           (when?"last sync "+when:"no successful sync yet")+'</span>';
+    }
+    box.className=cls;
+    box.innerHTML=html;
+  }
+  paintStepLine();
+}
+
+/* the same state, one line, under the steps card on Today */
+function paintStepLine(){
+  const el=document.getElementById("stepSrc");
+  if(!el)return;
+  let txt="";
+  if(stepsConnected()){
+    if(stepFetch.busy||stepFetch.state==="reading")txt="Reading the step source…";
+    else if(stepFetch.state==="fail")txt="Could not reach the step source.";
+    else{
+      const when=fmtSyncWhen(STEPSYNC&&STEPSYNC.at);
+      txt=when?"From the band · synced "+when:"Connected · no sync yet";
+    }
+  }
+  el.textContent=txt;
+  el.style.display=txt?"":"none";
+}
+
+function clearStepSource(){
+  STEPSRC="";S.set("stepsSrc","");
+  STEPSYNC=null;S.set("stepSync",null);
+  stepFetch.busy=false;stepFetch.state="idle";
+  stepFetch.note="Step source cleared. Your step numbers stay as they are.";
+  paintStepSource(true);
+}
+
+function wireStepSource(){
+  const inp=document.getElementById("srcUrl");
+  const save=document.getElementById("srcSave");
+  const clr=document.getElementById("srcClear");
+  const box=document.getElementById("srcState");
+  if(save)save.addEventListener("click",function(){
+    const v=(inp&&inp.value?inp.value:"").trim();
+    if(!v){clearStepSource();return}
+    if(!/^https?:\/\/\S+$/i.test(v)){
+      stepFetch.note="That isn't a link. It should start with https://";
+      paintStepSource();
+      return;
+    }
+    STEPSRC=v;S.set("stepsSrc",STEPSRC);
+    stepFetch.state="idle";stepFetch.note="";stepFetch.lastAt=0;
+    paintStepSource(true);
+    readStepSource(true);
+  });
+  if(clr)clr.addEventListener("click",clearStepSource);
+  if(box)box.addEventListener("click",function(e){
+    if(e.target&&e.target.id==="srcRetry")readStepSource(true);
+  });
+  if(inp)inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.keyCode===13){e.preventDefault();if(save)save.click()}
+  });
+}
 
 /* dial */
 function updateDial(){
@@ -2171,6 +2480,12 @@ function renderProgress(){
       sentence=first+"; no lift has moved up since its last entry, and "+weightPhrase+'.';
     }
   }
+  const nq=blockQueue();
+  if(nq.complete)sentence+=" The block is complete: all "+nq.total+" sessions are in the book.";
+  else if(nq.next){
+    const nd=nq.next.date;
+    sentence+=" Next is <b>"+DAYS[nq.next.type].t+"</b>, "+(nd===TODAY?"today":(nd<TODAY?"rolled over from "+WD[parseIso(nd).getDay()]:"on "+WD[parseIso(nd).getDay()]))+".";
+  }
   vp.innerHTML='<div class="eyebrow">Week '+week+' · '+(st.dl?"Deload":"Block "+["I","II","III"][st.block])+'</div><p>'+sentence+'</p>';
 
   /* ---------- kpis ---------- */
@@ -2208,7 +2523,7 @@ function renderProgress(){
       '<div class="d">'+WDS[parseIso(d).getDay()]+'</div><div class="n">'+parseIso(d).getDate()+'</div>'+
       '<div class="s '+(rest?"":"tr")+'">'+(rest?"rest":DAYS[t].t)+'</div>'+
       '<div class="m">'+(rest?(steps?'<span class="lg">walk</span><span class="sm">walk</span>':""):(s.sets?s.sets+" sets":(complete?"done":"—")))+'</div>'+
-      (steps?'<div class="m steps"><span class="lg">'+fmtInt(steps)+' steps</span><span class="sm">'+(steps>=1000?(steps/1000).toFixed(1)+"k":steps)+'</span></div>':'')+
+      (steps?'<div class="m steps'+(STEPAUTO[d]?" auto":"")+'"><span class="lg">'+fmtInt(steps)+' steps</span><span class="sm">'+(steps>=1000?(steps/1000).toFixed(1)+"k":steps)+'</span>'+(STEPAUTO[d]?'<i class="src" role="img" title="Filled from the step source" aria-label="from the step source"></i>':'')+'</div>':'')+
       (w?'<div class="m weigh"><span class="lg">'+w.toFixed(1)+' kg</span><span class="sm">'+w.toFixed(1)+'</span></div>':'')+
       (complete||s.sets?'<span class="ok">✓</span>':'')+
       '</div>';
@@ -2554,7 +2869,7 @@ function toast(msg){
 }
 
 /* ================= backup / restore ================= */
-const BKEYS=["sessions","sets","steps","weigh","logs","week","posture","done2","sets2"];
+const BKEYS=["sessions","sets","steps","weigh","logs","week","posture","done2","sets2","stepsSrc","stepSync","stepsAuto"];
 function backupObject(){const o={_app:"protocol15",_saved:new Date().toISOString()};BKEYS.forEach(k=>{const v=S.get(k,null);if(v!==null)o[k]=v});return o}
 function backupJSON(){return JSON.stringify(backupObject())}
 function saveFile(name,text,type){
@@ -2656,9 +2971,17 @@ document.addEventListener("DOMContentLoaded",function(){
   paintStorage();
   setTheme(document.documentElement.getAttribute("data-theme")||"light");
   wireData();
+  wireStepSource();
+  const tbRest=document.getElementById("tbRest");
+  if(tbRest)tbRest.addEventListener("click",function(){
+    restOptOut=true;renderToday();
+    toast("Rest day. The queue stays where it is.");
+  });
   renderWeighCount();
   renderToday();
   renderProgress();
+  paintStepSource(true);
+  readStepSource(true);
 });
 const hash=location.hash.replace("#","");
 const bootPane=({today:"today",progress:"progress",plan:"plan",fuel:"fuel",body:"body",move:"body",log:"body"})[hash]||"today";
