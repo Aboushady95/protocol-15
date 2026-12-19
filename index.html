@@ -1906,8 +1906,9 @@ function lastSessionLine(beforeIso){
 
 /* ---------- the rolling queue ----------
    The block is an ordered queue of sessions, in plan order. A session leaves the
-   queue when it is completed, never because its weekday passed. Completions are
-   a count, so the first N sessions of the block are the ones done. */
+   queue when it is completed, never because its weekday passed and never because
+   a set or two are in the book. Completions are a count, so the first N completed
+   sessions of the block are the ones done. */
 let restOptOut=false;
 function blockBounds(){
   const bi=blockInfo(weekOf(parseIso(TODAY)));
@@ -1919,10 +1920,6 @@ function blockQueue(){
   const doneDates={};
   Object.keys(SESS).forEach(function(d){
     if(SESS[d]&&SESS[d].complete&&!isRest(d)&&d>=b.from&&d<=b.to)doneDates[d]=1;
-  });
-  Object.keys(SETS).forEach(function(k){
-    const d=k.split("|")[0];
-    if(SETS[k]&&SETS[k].done&&!isRest(d)&&d>=b.from&&d<=b.to)doneDates[d]=1;
   });
   const doneN=Object.keys(doneDates).length;
   const pending=list.slice(Math.min(doneN,list.length));
@@ -2406,8 +2403,8 @@ function updateDial(){
 
 /* ================= PROGRESS ================= */
 function sessionDates(){
+  /* a session counts once it is finished, not when a set lands in the book */
   const s={};
-  Object.keys(SETS).forEach(function(k){const d=k.split("|")[0];if(SETS[k].done)s[d]=1});
   Object.keys(SESS).forEach(function(d){if(SESS[d]&&SESS[d].complete)s[d]=1});
   return Object.keys(s).sort();
 }
@@ -2525,7 +2522,7 @@ function renderProgress(){
       '<div class="m">'+(rest?(steps?'<span class="lg">walk</span><span class="sm">walk</span>':""):(s.sets?s.sets+" sets":(complete?"done":"—")))+'</div>'+
       (steps?'<div class="m steps'+(STEPAUTO[d]?" auto":"")+'"><span class="lg">'+fmtInt(steps)+' steps</span><span class="sm">'+(steps>=1000?(steps/1000).toFixed(1)+"k":steps)+'</span>'+(STEPAUTO[d]?'<i class="src" role="img" title="Filled from the step source" aria-label="from the step source"></i>':'')+'</div>':'')+
       (w?'<div class="m weigh"><span class="lg">'+w.toFixed(1)+' kg</span><span class="sm">'+w.toFixed(1)+'</span></div>':'')+
-      (complete||s.sets?'<span class="ok">✓</span>':'')+
+      (complete?'<span class="ok">✓</span>':'')+
       '</div>';
   }).join("");
 
