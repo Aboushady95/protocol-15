@@ -1940,9 +1940,13 @@ function renderToday(){
   const d=viewIso, wd=parseIso(d).getDay(), week=weekOf(parseIso(d)), st=stateOf(week), dl=st.dl;
   const isToday=d===TODAY;
   const q=blockQueue();
-  /* the queue, not the calendar, decides which session is offered today */
+  /* the queue, not the calendar, decides which session is offered today.
+     Once today's session is finished the card keeps that session, complete,
+     with its reopen control; the queue moves on the next time he is here. */
   let type=typeOf(d), rolled=null;
-  if(isToday&&q.next&&q.next.date<TODAY&&!restOptOut){type=q.next.type;rolled=q.next}
+  const finishedToday=isToday&&!!(SESS[TODAY]&&SESS[TODAY].complete)&&!isRest(TODAY);
+  if(finishedToday){type=SESS[TODAY].type||typeOf(TODAY)}
+  else if(isToday&&q.next&&q.next.date<TODAY&&!restOptOut){type=q.next.type;rolled=q.next}
   const rest=type==="rest";
   const blockDone=!!q.complete;
   document.getElementById("tbEyebrow").textContent="WEEK "+week+" · "+(dl?"DELOAD / DIET BREAK":"BLOCK "+["I","II","III"][st.block]);
@@ -1953,7 +1957,8 @@ function renderToday(){
   /* queue status: silent while he is on schedule */
   const ql=document.getElementById("tbQueue"), qr=document.getElementById("tbRest");
   ql.textContent=q.complete?("Block complete · all "+q.total+" sessions in the book")
-    :(q.behind?(q.behind===1?"1 session behind":q.behind+" sessions behind"):"");
+    :(q.behind?(q.behind===1?"1 session behind":q.behind+" sessions behind")
+    :(finishedToday&&q.next?"Next up: "+DAYS[q.next.type].t:""));
   const canRest=!!(rolled&&typeOf(d)==="rest");
   const qbox=document.getElementById("tbQ");
   if(qbox)qbox.style.display=(ql.textContent||canRest)?"":"none";
@@ -2176,7 +2181,7 @@ document.getElementById("finishBtn").addEventListener("click",function(){
   if(tot.done===0){
     if(!confirm("No sets logged yet. Mark this session complete anyway?"))return;
   }
-  SESS[d]={type:typeOf(d),complete:true,finishedAt:new Date().toISOString()};
+  SESS[d]={type:offeredType(d),complete:true,finishedAt:new Date().toISOString()};
   S.set("sessions",SESS);
   renderToday();
   const newMarks=countNewMarks(d);
