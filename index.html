@@ -1983,8 +1983,11 @@ function renderToday(){
   const ws=weekStart(parseIso(d));
   let bh="";
   for(let i=0;i<7;i++){
-    const dd=addDays(ws,i), dIso=iso(dd), t=typeOf(dIso);
-    const done=setsForDate(dIso).length>0||(SESS[dIso]&&SESS[dIso].complete);
+    const dd=addDays(ws,i), dIso=iso(dd), t0=typeOf(dIso);
+    /* a chip is done when the session is finished, and then it carries the
+       session that was actually done, not the calendar's */
+    const done=!!(SESS[dIso]&&SESS[dIso].complete);
+    const t=(done&&DAYS[SESS[dIso].type])?SESS[dIso].type:t0;
     const lbl=t==="rest"?"rest":DAYS[t].t;
     bh+='<div class="dchip '+(dIso===d?"on":"")+' '+(t==="rest"?"rest":"train")+' '+(dIso===TODAY?"today":"")+' '+(done?"done":"")+'" data-d="'+dIso+'">'+
       '<div class="d">'+WDS[dd.getDay()]+'</div><div class="n">'+dd.getDate()+'</div><div class="s">'+lbl+'</div>'+
