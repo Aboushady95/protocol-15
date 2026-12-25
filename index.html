@@ -486,6 +486,15 @@ tr:last-child td{border-bottom:none}
 .savewarn.on{display:flex}
 .savewarn .sw-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
 .savewarn .sw-msg{font-size:12px;color:var(--mut);margin-top:9px;line-height:1.5;max-width:64ch}
+.copywarn{border-color:rgba(126,84,16,.55)}
+.savestate{font-family:var(--ff-m);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding:7px 0 0}
+.savestate b{color:var(--ok);font-weight:500}
+.savestate.bad,.savestate.bad b{color:var(--warn)}
+.backfill-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.backfill-in input,.backfill-in select{background:var(--bg2);border:1px solid var(--line2);border-radius:3px;color:var(--ink);font-family:var(--ff-m);font-size:12px;padding:7px 9px}
+.backfill-in input:focus,.backfill-in select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.backfill-in .btn{padding:8px 12px;white-space:nowrap}
+tr .notfin{font-family:var(--ff-m);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-left:6px}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;background:rgba(27,24,17,.55);backdrop-filter:blur(3px);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
@@ -656,6 +665,13 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
       </div>
     </div>
 
+    <div class="savewarn copywarn" id="copyWarn" role="status">
+      <div>
+        <b>This is a downloaded copy.</b> A copy like this can start empty, and it will not see what you logged in an older copy. Open the saved link instead and add that to your home screen — the link keeps one log forever.
+      </div>
+      <span class="x" id="copyWarnX">✕</span>
+    </div>
+
     <section class="pane on" id="p-today">
       <div class="inner">
         <div class="sess-head">
@@ -672,6 +688,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
           </div>
         </div>
         <div class="laststrip" id="tbLast"></div>
+        <div class="savestate" id="saveState"></div>
         <div class="daybar-wrap">
           <div class="daybar" id="daybar"></div>
           <div class="daynav">
@@ -696,6 +713,24 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
           <div class="stepin">
             <input id="stepIn" inputmode="numeric" placeholder="8000" aria-label="Steps today">
             <span class="of" id="stepOf">/ 8,000</span>
+          </div>
+        </div>
+        <div class="side-card">
+          <div>
+            <div class="l">Missed a day</div>
+            <div class="h">Put a session in the book</div>
+            <div class="sub">Pick the day and what you trained. One tap, no re-typing every set — the queue stops asking for it.</div>
+          </div>
+          <div class="backfill-in">
+            <input id="bfDate" type="date" aria-label="Day">
+            <select id="bfType" aria-label="Session">
+              <option value="push">Push</option>
+              <option value="pull">Pull</option>
+              <option value="legs">Legs</option>
+              <option value="upper">Upper</option>
+              <option value="lower">Lower</option>
+            </select>
+            <button class="btn solid" id="bfAdd" type="button">Add</button>
           </div>
         </div>
         <p style="font-size:12.5px;color:var(--mut);margin:22px 0 0;max-width:70ch">Every set is saved on this device as you tick it. Missed a day? Step back with the arrows above and fill it in. The log is a record, not a punishment.</p>
@@ -1447,6 +1482,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
               </div>
               <div class="srcstate" id="srcState"></div>
               <div class="srchint" id="srcHint" style="display:none">A small dot in the Progress week strip marks a day the page filled for you.</div>
+              <div class="srchint">The link stays on this device. It never goes into a backup or an exported page, so a new phone needs it pasted in again.</div>
             </div>
             <div class="card">
               <h3 style="margin-bottom:10px">How the steps get here</h3>
@@ -1520,7 +1556,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 calc(36px + env(safe-area
     </section>
 
     <footer class="inner">
-      Protocol / 15 · built 16 Dec 2026 · tracker 19 Dec 2026 · personal document<br>
+      Protocol / 15 · built 16 Dec 2026 · tracker 25 Dec 2026 · log fix · personal document<br>
       Body-fat figures are estimates from photos and a tape measure — not a medical measurement. If you have a cardiac, joint, blood-pressure or metabolic condition, or you take medication that affects heart rate or blood sugar, clear this with your doctor before week 1.
     </footer>
   </main>
@@ -1611,7 +1647,7 @@ const BLOCKS=[
    and leaves a marker so it can never overwrite a later edit. If the browser
    blocks storage the page keeps working and the banner says the log isn't saved. */
 const S=(function(){
-  var ls=null,mem={},emb=null,failed=false;
+  var ls=null,mem={},emb=null,failed=false,savedAt=null;
   try{var t="__p15t";window.localStorage.setItem(t,"1");window.localStorage.removeItem(t);ls=window.localStorage}catch(e){ls=null}
   var node=document.getElementById("p15-state");
   if(node&&!/[?&]fresh=1(&|$)/.test(location.search)){
@@ -1648,7 +1684,16 @@ const S=(function(){
     set(k,v){
       var raw=JSON.stringify(v);
       mem[k]=raw;
-      if(!writeLS(k,raw)&&typeof paintStorage==="function")paintStorage();
+      var ok=writeLS(k,raw);
+      if(ok){savedAt=new Date().toISOString();writeLS("savedAt",savedAt)}
+      else if(typeof paintStorage==="function")paintStorage();
+      if(typeof paintSaveState==="function")paintSaveState();
+      return ok;
+    },
+    status(){
+      var at=savedAt;
+      if(!at){try{at=readLS("savedAt")}catch(e){at=null}}
+      return {ok:!!ls&&!failed,at:at||null};
     },
     clear(){
       mem={};
@@ -1663,7 +1708,8 @@ const S=(function(){
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parseIso=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const TODAY=iso(new Date());
+let TODAY=iso(new Date());   /* re-read whenever the page is shown again: syncToday() */
+let shownType=null,shownDate=null;  /* the session the Today card is showing */
 const STARTISO=iso(START);
 const fmtD=s=>{const d=parseIso(s);return WD[d.getDay()].slice(0,3)+" "+d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]};
 const fmtShort=s=>{const d=parseIso(s);return d.getDate()+"/"+(d.getMonth()+1)};
@@ -1906,27 +1952,44 @@ function lastSessionLine(beforeIso){
 
 /* ---------- the rolling queue ----------
    The block is an ordered queue of sessions, in plan order. A session leaves the
-   queue when it is completed, never because its weekday passed and never because
-   a set or two are in the book. Completions are a count, so the first N completed
-   sessions of the block are the ones done. */
+   queue when it is done, never because its weekday passed.
+   Done means finished, OR work actually in the book for that day: a session you
+   ticked set by set and never tapped Finish on is still yours, and the queue must
+   not ask for it a second time. Done is matched to the session, not counted:
+   a session done on a day the plan did not have it (a rest day, or a day late)
+   clears the earliest pending entry of the same type. */
 let restOptOut=false;
 function blockBounds(){
   const bi=blockInfo(weekOf(parseIso(TODAY)));
   return {bi,from:iso(addDays(START,(bi.from-1)*7)),to:iso(addDays(START,bi.to*7-1))};
 }
+function doneOn(d){
+  const s=SESS[d];
+  if(s&&s.complete)return (DAYS[s.type]?s.type:typeOf(d));
+  if(setsForDate(d).length)return typeOf(d);
+  return null;
+}
 function blockQueue(){
   const b=blockBounds(), list=[];
   for(let d=b.from;d<=b.to;d=iso(addDays(parseIso(d),1))){ if(!isRest(d))list.push({date:d,type:typeOf(d)}) }
-  const doneDates={};
-  Object.keys(SESS).forEach(function(d){
-    if(SESS[d]&&SESS[d].complete&&!isRest(d)&&d>=b.from&&d<=b.to)doneDates[d]=1;
+  const doneDates={}, offQueue=[];
+  const touched=Object.keys(SESS).concat(Object.keys(SETS).map(function(k){return k.split("|")[0]}));
+  touched.forEach(function(d){
+    if(!(d>=b.from&&d<=b.to))return;
+    const t=doneOn(d); if(!t||!DAYS[t]||t==="rest")return;
+    if(list.some(function(e){return e.date===d}))doneDates[d]=1;
+    else if(offQueue.indexOf(t)<0)offQueue.push(t);
   });
-  const doneN=Object.keys(doneDates).length;
-  const pending=list.slice(Math.min(doneN,list.length));
-  return {total:list.length,done:Math.min(doneN,list.length),pending,
+  offQueue.forEach(function(t){
+    for(let i=0;i<list.length;i++){
+      if(list[i].type===t&&!doneDates[list[i].date]){doneDates[list[i].date]=1;break}
+    }
+  });
+  const pending=list.filter(function(e){return !doneDates[e.date]});
+  return {total:list.length,done:list.length-pending.length,pending,
     next:pending.length?pending[0]:null,
     behind:pending.filter(function(s){return s.date<TODAY}).length,
-    complete:doneN>=list.length,bi:b.bi};
+    complete:pending.length===0,bi:b.bi};
 }
 
 function offeredType(d){
@@ -1948,6 +2011,7 @@ function renderToday(){
   if(finishedToday){type=SESS[TODAY].type||typeOf(TODAY)}
   else if(isToday&&q.next&&q.next.date<TODAY&&!restOptOut){type=q.next.type;rolled=q.next}
   const rest=type==="rest";
+  shownType=type;shownDate=d;
   const blockDone=!!q.complete;
   document.getElementById("tbEyebrow").textContent="WEEK "+week+" · "+(dl?"DELOAD / DIET BREAK":"BLOCK "+["I","II","III"][st.block]);
   document.getElementById("tbDay").textContent=WD[wd]+(isToday?"":" · "+parseIso(d).getDate()+"/"+(parseIso(d).getMonth()+1));
@@ -1999,6 +2063,13 @@ function renderToday(){
 
   /* meta */
   const tot=dayTotals(d,type);
+  /* every prescribed set is ticked: the session is in the book, with or without
+     a tap on Finish. Losing a finished session to a missing tap is the bug. */
+  if(!rest&&tot.total>0&&tot.done>=tot.total&&!(SESS[d]&&SESS[d].complete)){
+    SESS[d]={type:type,complete:true,finishedAt:new Date().toISOString(),auto:true};
+    S.set("sessions",SESS);
+    if(d===TODAY)toast("Every set is ticked — session in the book");
+  }
   const meta=document.getElementById("sessMeta");
   if(blockDone){meta.innerHTML=""}
   else if(rest){
@@ -2184,7 +2255,8 @@ document.getElementById("finishBtn").addEventListener("click",function(){
   if(tot.done===0){
     if(!confirm("No sets logged yet. Mark this session complete anyway?"))return;
   }
-  SESS[d]={type:offeredType(d),complete:true,finishedAt:new Date().toISOString()};
+  const ft=(d===shownDate&&shownType)?shownType:offeredType(d);
+  SESS[d]={type:ft,complete:true,finishedAt:new Date().toISOString()};
   S.set("sessions",SESS);
   renderToday();
   const newMarks=countNewMarks(d);
@@ -2225,7 +2297,7 @@ document.getElementById("stepIn").addEventListener("change",function(e){
    never needs it, and a day the feed doesn't mention is left exactly as it is. */
 const STEPSRC_TIMEOUT=9000;   /* an answer slower than this counts as no answer */
 const STEPSRC_GAP=30000;      /* don't re-read on every tab flip */
-let stepFetch={busy:false,lastAt:0,state:"idle",note:""};   /* idle | reading | ok | fail */
+let stepFetch={busy:false,lastAt:0,state:"idle",note:"",seq:0,ctl:null};   /* idle | reading | ok | fail */
 
 function stepsConnected(){return !!STEPSRC}
 function stepHost(){
@@ -2279,17 +2351,21 @@ function applyStepFeed(o){
    already has, the keyboard keeps working, and the only thing that changes is
    one line of small type. */
 function readStepSource(force){
-  if(!stepsConnected()||stepFetch.busy)return;
+  if(!stepsConnected())return;
   const now=Date.now();
-  if(!force&&now-stepFetch.lastAt<STEPSRC_GAP)return;
+  /* a new link, or the Retry under a failure, supersedes a read still in flight;
+     an ordinary tab flip waits for it and for the gap between reads */
+  if(!force&&(stepFetch.busy||now-stepFetch.lastAt<STEPSRC_GAP))return;
+  const seq=++stepFetch.seq;
+  if(stepFetch.ctl){try{stepFetch.ctl.abort()}catch(e){}}
   stepFetch.busy=true;stepFetch.lastAt=now;stepFetch.state="reading";stepFetch.note="";
   paintStepSource();
   let settled=false,ctl=null,timer=null;
   function done(state){
-    if(settled)return;
+    if(settled||seq!==stepFetch.seq)return;   /* a later read owns the box now */
     settled=true;
     if(timer)clearTimeout(timer);
-    stepFetch.busy=false;stepFetch.state=state;
+    stepFetch.busy=false;stepFetch.ctl=null;stepFetch.state=state;
     if(state==="ok"){STEPSYNC={at:new Date().toISOString()};S.set("stepSync",STEPSYNC)}
     paintStepSource();
     try{renderToday()}catch(e){}
@@ -2299,6 +2375,7 @@ function readStepSource(force){
   try{
     if(typeof AbortController==="function"){
       ctl=new AbortController();
+      stepFetch.ctl=ctl;
       timer=setTimeout(function(){try{ctl.abort()}catch(e){}},STEPSRC_TIMEOUT);
     }
     const url=STEPSRC+(STEPSRC.indexOf("?")>-1?"&":"?")+"t="+now;
@@ -2356,8 +2433,13 @@ function paintStepLine(){
     if(stepFetch.busy||stepFetch.state==="reading")txt="Reading the step source…";
     else if(stepFetch.state==="fail")txt="Could not reach the step source.";
     else{
+      /* this line sits under one day's number, so it names that day's own source
+         and never calls a typed number synced */
       const when=fmtSyncWhen(STEPSYNC&&STEPSYNC.at);
-      txt=when?"From the band · synced "+when:"Connected · no sync yet";
+      const has=STEPS[viewIso]!==undefined&&STEPS[viewIso]!==null;
+      if(has&&STEPAUTO[viewIso])txt=when?"From the band · synced "+when:"From the band";
+      else if(has)txt=when?"Typed by hand · band synced "+when:"Typed by hand";
+      else txt=when?"Connected · nothing for this day":"Connected · no sync yet";
     }
   }
   el.textContent=txt;
@@ -2365,11 +2447,13 @@ function paintStepLine(){
 }
 
 function clearStepSource(){
+  if(stepFetch.ctl){try{stepFetch.ctl.abort()}catch(e){}}
   STEPSRC="";S.set("stepsSrc","");
   STEPSYNC=null;S.set("stepSync",null);
-  stepFetch.busy=false;stepFetch.state="idle";
-  stepFetch.note="Step source cleared. Your step numbers stay as they are.";
+  stepFetch.seq++;stepFetch.busy=false;stepFetch.ctl=null;
+  stepFetch.state="idle";stepFetch.note="";stepFetch.lastAt=0;
   paintStepSource(true);
+  toast("Step source cleared. Your step numbers stay as they are.");
 }
 
 function wireStepSource(){
@@ -2411,16 +2495,19 @@ function updateDial(){
 
 /* ================= PROGRESS ================= */
 function sessionDates(){
-  /* a session counts once it is finished, not when a set lands in the book */
+  /* a session counts once it is finished, or once there is work in the book for
+     that day. Ticking every set and never tapping Finish used to leave a whole
+     session out of the book and out of the queue. */
   const s={};
   Object.keys(SESS).forEach(function(d){if(SESS[d]&&SESS[d].complete)s[d]=1});
+  Object.keys(SETS).forEach(function(k){const d=k.split("|")[0];if(SETS[k]&&SETS[k].done)s[d]=1});
   return Object.keys(s).sort();
 }
 function dateStats(d){
   const sets=setsForDate(d);
   let vol=0,best=null;
   sets.forEach(function(s){vol+=s.w*s.r;if(s.w>0&&s.r>0&&(!best||e1rm(s.w,s.r)>e1rm(best.w,best.r)))best=s});
-  return {date:d,type:typeOf(d),sets:sets.length,vol,best,
+  return {date:d,type:(SESS[d]&&SESS[d].complete&&DAYS[SESS[d].type])?SESS[d].type:typeOf(d),sets:sets.length,vol,best,
     bestName:best?(EX[best.id]?EX[best.id].name:best.id):null};
 }
 function exerciseSeries(id){
@@ -2605,7 +2692,7 @@ function renderProgress(){
 
   /* ---------- history ---------- */
   const hist=document.getElementById("historyBody");
-  const logged=done.filter(function(d){return setsForDate(d).length>0});
+  const logged=done.filter(function(d){return setsForDate(d).length>0||(SESS[d]&&SESS[d].complete)});
   if(!logged.length){
     hist.innerHTML='<tr><td colspan="5" style="color:var(--mut)">No sessions in the book yet. The first one you log appears here with its date, sets and total volume.</td></tr>';
   }else{
@@ -2613,7 +2700,8 @@ function renderProgress(){
     logged.slice().reverse().forEach(function(d){
       const s=dateStats(d), w=weekOf(parseIso(d));
       if(w!==lastWeek){lastWeek=w;rows+='<tr class="wk"><td colspan="5">Week '+w+' · '+fmtD(iso(addDays(START,(w-1)*7)))+'</td></tr>'}
-      rows+='<tr><td class="num">'+fmtD(d)+'</td><td><b>'+DAYS[s.type].t+'</b></td><td class="num">'+s.sets+'</td><td class="num">'+fmtInt(s.vol)+' kg</td><td>'+(s.best?s.bestName+' · '+fmtKg(s.best.w)+' × '+s.best.r:'—')+'</td></tr>';
+      const fin=!!(SESS[d]&&SESS[d].complete);
+      rows+='<tr><td class="num">'+fmtD(d)+'</td><td><b>'+DAYS[s.type].t+'</b>'+(fin?'':'<span class="notfin">not finished</span>')+'</td><td class="num">'+s.sets+'</td><td class="num">'+fmtInt(s.vol)+' kg</td><td>'+(s.best?s.bestName+' · '+fmtKg(s.best.w)+' × '+s.best.r:'—')+'</td></tr>';
     });
     hist.innerHTML=rows;
   }
@@ -2875,7 +2963,10 @@ function toast(msg){
 }
 
 /* ================= backup / restore ================= */
-const BKEYS=["sessions","sets","steps","weigh","logs","week","posture","done2","sets2","stepsSrc","stepSync","stepsAuto"];
+/* What a backup and an exported page carry. The step source link is deliberately
+   NOT in this list: it can hold a token, and a backup file or a shared export is a
+   copy that leaves this device. Everything else in the log travels as before. */
+const BKEYS=["sessions","sets","steps","weigh","logs","week","posture","done2","sets2","stepSync","stepsAuto"];
 function backupObject(){const o={_app:"protocol15",_saved:new Date().toISOString()};BKEYS.forEach(k=>{const v=S.get(k,null);if(v!==null)o[k]=v});return o}
 function backupJSON(){return JSON.stringify(backupObject())}
 function saveFile(name,text,type){
@@ -2919,6 +3010,47 @@ function paintStorage(){
   const w=document.getElementById("saveWarn");
   if(w)w.classList.toggle("on",!S.ok());
 }
+function paintSaveState(){
+  const el=document.getElementById("saveState"); if(!el)return;
+  let sets=0,sess=0;
+  try{
+    Object.keys(SETS).forEach(function(x){const v=SETS[x];if(v&&v.done)sets++});
+    sess=sessionDates().length;
+  }catch(e){return}
+  const st=S.status();
+  if(!st.ok){
+    el.className="savestate bad";
+    el.innerHTML="<b>Not saving</b> · this browser is blocking storage — download a backup before you close it";
+    return;
+  }
+  let when="";
+  if(st.at){
+    const d=new Date(st.at);
+    const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    when=" · last save "+(iso(d)===TODAY?hm:fmtShort(iso(d))+" "+hm);
+  }
+  el.className="savestate";
+  el.innerHTML="<b>Saved on this device</b> · "+sess+" session"+(sess===1?"":"s")+" · "+sets+" set"+(sets===1?"":"s")+when;
+}
+
+/* ---------- keep "today" honest ----------
+   A phone keeps this page open for days. The date it was opened on must never
+   stay "today": re-read the calendar whenever the page is shown again. */
+function syncToday(){
+  const now=iso(new Date());
+  if(now===TODAY)return false;
+  const wasOnToday=(viewIso===TODAY);
+  TODAY=now;
+  if(wasOnToday)viewIso=TODAY;
+  const bf=document.getElementById("bfDate");
+  if(bf&&!bf.dataset.touched)bf.value=iso(addDays(new Date(),-1));
+  try{renderToday();renderProgress();paintSaveState()}catch(e){}
+  return true;
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncToday()});
+window.addEventListener("focus",syncToday);
+window.addEventListener("pageshow",syncToday);
+setInterval(syncToday,60000);
 
 /* ================= data actions ================= */
 function wireData(){
@@ -2965,6 +3097,30 @@ function wireData(){
   if(swe)swe.addEventListener("click",()=>{toast(exportPage()?"Exported page downloaded. Open it and everything comes back":"This browser blocked the download; use Backup / restore instead")});
   const swx=document.getElementById("saveWarnX");
   if(swx)swx.addEventListener("click",()=>document.getElementById("saveWarn").classList.remove("on"));
+
+  /* a downloaded copy cannot be trusted to hold the log: say so, every time */
+  const cw=document.getElementById("copyWarn");
+  if(cw&&location.protocol==="file:"){
+    cw.classList.add("on");
+    const cx=document.getElementById("copyWarnX");
+    if(cx)cx.addEventListener("click",function(){cw.classList.remove("on")});
+  }
+
+  /* one tap puts a session he already did into the book */
+  const bfDate=document.getElementById("bfDate"),bfType=document.getElementById("bfType"),bfAdd=document.getElementById("bfAdd");
+  if(bfDate){
+    bfDate.value=iso(addDays(new Date(),-1));
+    bfDate.addEventListener("change",function(){bfDate.dataset.touched="1"});
+  }
+  if(bfAdd)bfAdd.addEventListener("click",function(){
+    const d=bfDate.value, t=bfType.value;
+    if(!d||!DAYS[t]){toast("Pick a day and a session first");return}
+    if(isRest(d)&&!confirm("That day is a rest day in the plan. Put "+DAYS[t].t+" in the book anyway?"))return;
+    SESS[d]={type:t,complete:true,finishedAt:null,backfill:true};
+    S.set("sessions",SESS);
+    toast(DAYS[t].t+" added to "+fmtD(d));
+    renderToday();renderProgress();
+  });
 }
 
 /* keep the printed record current: print can fire from any pane */
@@ -2986,6 +3142,7 @@ document.addEventListener("DOMContentLoaded",function(){
   renderWeighCount();
   renderToday();
   renderProgress();
+  paintSaveState();
   paintStepSource(true);
   readStepSource(true);
 });
